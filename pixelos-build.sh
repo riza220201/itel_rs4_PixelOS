@@ -68,13 +68,13 @@ command -v mogrify >/dev/null || die "ImageMagick (mogrify) is not installed"
 # a sync and a build on one tree: the build reads a half-updated source
 ( exec 9>"$TOP/.sync.lock"; flock -n 9 ) || die "a repo sync holds $TOP/.sync.lock"
 
-# chromium-webview synced as empty LFS pointers once (AICP 08-18)
-if [ -d external/chromium-webview/prebuilt ]; then
-  for a in arm arm64; do
-    [ "$(stat -c %s "external/chromium-webview/prebuilt/$a/webview.apk" 2>/dev/null || echo 0)" -gt 1000000 ] \
-      || die "external/chromium-webview/prebuilt/$a/webview.apk is not a payload (git lfs pull there)"
-  done
-fi
+# chromium-webview synced as empty LFS pointers once (AICP 08-18). PixelOS seventeen's copy
+# (AOSP 26Q2) carries no prebuilt APKs at all, only METADATA: check only what is there.
+for a in arm arm64; do
+  w=external/chromium-webview/prebuilt/$a/webview.apk
+  [ -e "$w" ] || continue
+  [ "$(stat -c %s "$w")" -gt 1000000 ] || die "$w is not a payload (git lfs pull there)"
+done
 
 # the local manifest the tree was synced with is the recipe's
 cmp -s "$REC/local_manifests/S666LN.xml" .repo/local_manifests/S666LN.xml \
