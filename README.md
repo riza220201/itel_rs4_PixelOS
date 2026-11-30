@@ -1,0 +1,31 @@
+# itel_rs4_PixelOS
+
+Build recipe for **PixelOS (Android 17, branch `seventeen`)** on the **itel RS4 (S666LN, MT6789 /
+Helio G99)**, with the RS4 on a **6.12 kernel**.
+
+The recipe is only this: a local manifest, a sync wrapper and a build wrapper with the preflight
+checks that each cost a build on an earlier ROM of this device. The device itself lives in three
+repos, all on branch `seventeen`:
+
+| path | repo | what |
+|---|---|---|
+| `device/itel/S666LN` | [device_itel_S666LN](https://github.com/riza220201/device_itel_S666LN) | device tree (product `custom_S666LN`) |
+| `device/itel/S666LN-kernel` | [device_itel_S666LN-kernel](https://github.com/riza220201/device_itel_S666LN-kernel) | 6.12 kernel image + module sets, DTB, DTBO |
+| `vendor/itel/S666LN` | [vendor_itel_S666LN](https://github.com/riza220201/vendor_itel_S666LN) | proprietary blobs |
+
+## Build
+
+```
+mkdir pixelos && cd pixelos
+repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs --depth=1 --no-clone-bundle
+mkdir -p .repo/local_manifests && cp <this repo>/local_manifests/S666LN.xml .repo/local_manifests/
+TOP=$PWD <this repo>/sync.sh
+TOP=$PWD JOBS=<n> <this repo>/pixelos-build.sh      # = breakfast S666LN; m pixelos
+```
+
+`S666LN_IDENTITY=pixel10` selects the device tree's opt-in Pixel identity; unset, the tree default
+(itel) ships. `KEEP_GOING=1` reports every wall of a first build in one run.
+
+## License
+
+Apache-2.0 for the scripts. Nothing proprietary lives here.

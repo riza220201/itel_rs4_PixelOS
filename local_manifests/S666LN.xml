@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  itel RS4 (S666LN, MT6789 / Helio G99) - local manifest for PixelOS (Android 17, branch seventeen).
+  Our three repos on branch seventeen at riza220201: the device tree, the kernel package (6.12
+  kernel + module sets), the vendor tree. The 5.10 kernel source stays for the headers step only.
+
+    hardware/mediatek             PRODUCT_SOONG_NAMESPACES of the device tree (and wlan/)
+    device/mediatek/sepolicy_vndr the device tree's vendor policy references its types
+  Neither is in the PixelOS manifest; both have lineage-24.0 branches.
+
+  Clean-room rule: nothing from KimelaZX or MillenniumOSS.
+-->
+<manifest>
+  <remote name="los-rs4" fetch="https://github.com/LineageOS" clone-depth="1" />
+  <remote name="riza" fetch="https://github.com/riza220201" clone-depth="1" />
+
+  <project path="hardware/mediatek" name="android_hardware_mediatek"
+           remote="los-rs4" revision="lineage-24.0" />
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr"
+           remote="los-rs4" revision="lineage-24.0" />
+
+  <!-- Device tree: 6.12 kernel, HOT 60 Pro+ 6.12 userspace at the RS4 paths, Mesa 27, custom_S666LN. -->
+  <project path="device/itel/S666LN" name="device_itel_S666LN"
+           remote="riza" revision="seventeen" />
+
+  <!-- Kernel package: prebuilt/ (6.12.38-Ujang-X-Hinojoburi vanilla), dtb/, dtbo.img,
+       vendor_boot (199) + vendor_dlkm (98) modules, MediaTek's built from source. -->
+  <project path="device/itel/S666LN-kernel" name="device_itel_S666LN-kernel"
+           remote="riza" revision="seventeen" />
+
+  <!-- 5.10 GKI source: not compiled (the kernel is imported); kernel.mk generates the
+       userspace kernel headers from TARGET_KERNEL_SOURCE even with a forced prebuilt. -->
+  <project path="kernel/itel/S666LN" name="kernel_itel_S666LN"
+           remote="riza" revision="lineage-20.0" clone-depth="1" />
+
+  <!-- Proprietary blobs: stock rev 28 + the pinned r54p1 and HOT 60 Pro+ / A175F sets,
+       extracted by the device tree's extract-files.py. -->
+  <project path="vendor/itel/S666LN" name="vendor_itel_S666LN"
+           remote="riza" revision="seventeen" />
+</manifest>
