@@ -90,7 +90,7 @@ for r in device/itel/S666LN device/itel/S666LN-kernel vendor/itel/S666LN; do
   echo "   $r $(git -C "$r" rev-parse --short HEAD) $(git -C "$r" log -1 --format=%s | cut -c1-60)"
 done
 # repo checks a revision out detached; the device tree's branch is what the manifest names
-grep -q "name=\"device_itel_S666LN\"[^>]*revision=\"$DT_BRANCH\"" .repo/local_manifests/S666LN.xml \
+tr '\n' ' ' < .repo/local_manifests/S666LN.xml | grep -q "name=\"device_itel_S666LN\"[^>]*revision=\"$DT_BRANCH\"" \
   || die "the local manifest does not put device_itel_S666LN on $DT_BRANCH"
 
 # the kernel import must be complete, or BoardConfig.mk stops after a long analysis
