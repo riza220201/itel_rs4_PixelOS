@@ -6,14 +6,19 @@
 #   OUT_TARGET=$TOP/out                   a real out dir in the tree (default); a path elsewhere becomes
 #                                         $TOP/out as a SYMLINK (an absolute OUT_DIR outside the tree
 #                                         breaks soong's ci_test_package_zip.go, which assumes OUT_DIR=out)
-#   PRODUCT=custom_S666LN RELEASE=cp2a VARIANT=userdebug GOAL=pixelos
+#   PRODUCT=custom_S666LN RELEASE=cp2a VARIANT=user GOAL=pixelos
+#                                         (user since 12-01: root and debugging come from the KernelSU-Next
+#                                         kernel + meta-overlayfs, flashed on top; GOAL may name several targets)
 #   DT_BRANCH=seventeen                   the branch the three RS4 repos must be on
 #   DIRTY_OK=1                            build an uncommitted device tree (loud; never for a release)
 #   KEEP_GOING=1                          m -k: report ALL walls of a first build in one run
 #   JOBS=N                                m -jN. On a SHARED server set it: nproc counts every tenant's
 #                                         cores, and the per-user cgroup memory cap is what a link storm hits
-#   S666LN_IDENTITY=pixel10               opt-in device identity (device tree identity_pixel10.mk); unset =
-#                                         the tree default (itel). The recipe decides, not the tree.
+#   S666LN_IDENTITY=pixel10-a17           opt-in device identity: the recipe's identity/<name>/ is staged to
+#                                         vendor/itel/identity/ for the device tree to include; unset = itel's.
+#                                         The recipe decides AND holds the values, not the tree.
+#   SIGN=1                                (set by build-and-sign.sh) refuse unless the dev certificate is AOSP's
+#                                         testkey, which sign_target_files_apks then maps onto our keys
 #
 # Every preflight below has cost a real build on an earlier ROM of this device.
 set -u
@@ -23,7 +28,7 @@ OUT_TARGET="${OUT_TARGET:-$TOP/out}"
 unset OUT_DIR OUT_DIR_COMMON_BASE
 PRODUCT="${PRODUCT:-custom_S666LN}"
 RELEASE="${RELEASE:-cp2a}"
-VARIANT="${VARIANT:-userdebug}"
+VARIANT="${VARIANT:-user}"
 GOAL="${GOAL:-pixelos}"
 DT_BRANCH="${DT_BRANCH:-seventeen}"
 DT="$TOP/device/itel/S666LN"
@@ -100,15 +105,32 @@ done
 echo "   kernel: $(sed -n 's/^kernel: *//p' device/itel/S666LN-kernel/prebuilt/IMPORTED | awk '{print $3}')"
 echo "   RAM ${MEM} + swap ${SWAP} GiB usable, out -> $OUT_TARGET ${FREE} GB free"
 echo "   identity: ${S666LN_IDENTITY:-itel (tree default)}"
+IDDIR="$TOP/vendor/itel/identity"
+if [ -n "${S666LN_IDENTITY:-}" ]; then
+  [ -f "$REC/identity/$S666LN_IDENTITY/identity.mk" ] || die "the recipe has no identity/$S666LN_IDENTITY/identity.mk"
+  rm -rf "$IDDIR" && mkdir -p "$IDDIR" && cp -a "$REC/identity/$S666LN_IDENTITY/." "$IDDIR/" \
+    || die "staging identity/$S666LN_IDENTITY failed"
+  echo "   staged identity/$S666LN_IDENTITY -> vendor/itel/identity ($(ls "$IDDIR" | tr '\n' ' '))"
+else
+  rm -rf "$IDDIR"   # a stale identity must never ride along with an itel build
+fi
 
 # envsetup.sh and lunch read unset variables: no set -u past here.
 set +u
 [ -n "${S666LN_IDENTITY:-}" ] && export S666LN_IDENTITY
 source build/envsetup.sh
 lunch "${PRODUCT}-${RELEASE}-${VARIANT}" || { echo "LUNCH_FAILED"; exit 2; }
+if [ "${SIGN:-0}" = 1 ]; then
+  # A tree that brings its own dev keys (Axion's envsetup did) would leave them in the image after
+  # sign_target_files_apks, which only maps AOSP's test certificates onto ours.
+  DC=$(get_build_var DEFAULT_SYSTEM_DEV_CERTIFICATE)
+  [ "$DC" = build/make/target/product/security/testkey ] || { echo "FATAL: dev certificate is $DC, not AOSP's testkey"; exit 3; }
+  echo "   dev certificate: $DC (mapped onto our keys at signing)"
+fi
 date "+BUILD_START %F %T"
 J=${JOBS:+-j$JOBS}
-if [ "${KEEP_GOING:-0}" = 1 ]; then echo "KEEP_GOING=1: m -k $J"; m $J -k "$GOAL"; else m $J "$GOAL"; fi
+# $GOAL unquoted on purpose: it may name several targets ("pixelos target-files-package").
+if [ "${KEEP_GOING:-0}" = 1 ]; then echo "KEEP_GOING=1: m -k $J $GOAL"; m $J -k $GOAL; else m $J $GOAL; fi
 rc=$?
 echo "BUILD_RC=$rc"
 date "+BUILD_END %F %T"

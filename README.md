@@ -20,11 +20,19 @@ mkdir pixelos && cd pixelos
 repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs --depth=1 --no-clone-bundle
 mkdir -p .repo/local_manifests && cp <this repo>/local_manifests/S666LN.xml .repo/local_manifests/
 TOP=$PWD <this repo>/sync.sh
-TOP=$PWD JOBS=<n> <this repo>/pixelos-build.sh      # = breakfast S666LN; m pixelos
+TOP=$PWD JOBS=<n> <this repo>/pixelos-build.sh      # = breakfast S666LN; m pixelos (user)
 ```
 
-`S666LN_IDENTITY=pixel10` selects the device tree's opt-in Pixel identity; unset, the tree default
-(itel) ships. `KEEP_GOING=1` reports every wall of a first build in one run.
+Release builds: `build-and-sign.sh` runs the build detached and leaves a `VERDICT` file; with `SIGN=1`
+(default) it also builds `target-files-package` and `sign-release.sh` signs it with your own keys
+(`KEYS=`, default `~/rs4-release-keys`: releasekey, platform, shared, media, networkstack, sdk_sandbox,
+bluetooth), then proves the signer from an APK and the OTA's `otacert`. AVB is left untouched.
+
+`S666LN_IDENTITY=pixel10-a17` reports a Google Pixel 10 on Android 17 (values from Google's
+`frankel-cp4a.261105.040.a1` factory image, in `identity/pixel10-a17/`): the recipe stages it into the
+tree for the device tree to include. Unset, the tree default (itel) ships. `KEEP_GOING=1` reports
+every wall of a first build in one run. Builds are `user`; root and debugging come from a KernelSU-Next
+kernel flashed on top.
 
 ## License
 
