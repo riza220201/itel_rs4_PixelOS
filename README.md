@@ -4,13 +4,14 @@ Build recipe for **PixelOS (Android 17, branch `seventeen`)** on the **itel RS4 
 Helio G99)**, with the RS4 on a **6.12 kernel**.
 
 The recipe is only this: a local manifest, a sync wrapper and a build wrapper with the preflight
-checks that each cost a build on an earlier ROM of this device. The device itself lives in three
+checks that each cost a build on an earlier ROM of this device. The device itself lives in four
 repos, all on branch `seventeen`:
 
 | path | repo | what |
 |---|---|---|
 | `device/itel/S666LN` | [device_itel_S666LN](https://github.com/riza220201/device_itel_S666LN) | device tree (product `custom_S666LN`) |
-| `device/itel/S666LN-kernel` | [device_itel_S666LN-kernel](https://github.com/riza220201/device_itel_S666LN-kernel) | 6.12 kernel image + module sets, DTB, DTBO |
+| `device/itel/S666LN-kernel` | [device_itel_S666LN-kernel](https://github.com/riza220201/device_itel_S666LN-kernel) | 6.12.119 LTS kernel image + module sets, DTB, DTBO |
+| `kernel/itel/S666LN` | [kernel_itel_S666LN](https://github.com/riza220201/kernel_itel_S666LN) | 6.12.119 LTS vanilla kernel + MediaTek/RS4 module sources (UAPI headers) |
 | `vendor/itel/S666LN` | [vendor_itel_S666LN](https://github.com/riza220201/vendor_itel_S666LN) | proprietary blobs |
 
 ## Build

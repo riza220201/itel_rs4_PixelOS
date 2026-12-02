@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   itel RS4 (S666LN, MT6789 / Helio G99) - local manifest for PixelOS (Android 17, branch seventeen).
-  Our three repos on branch seventeen at riza220201: the device tree, the kernel package (6.12
-  kernel + module sets), the vendor tree. The 5.10 kernel source stays for the headers step only.
+  Our four repos on branch seventeen at riza220201: the device tree, the kernel package (6.12.119
+  LTS kernel + module sets), the 6.12.119 LTS kernel + module source, and the vendor tree.
 
     hardware/mediatek             PRODUCT_SOONG_NAMESPACES of the device tree (and wlan/)
     device/mediatek/sepolicy_vndr the device tree's vendor policy references its types
@@ -23,15 +23,15 @@
   <project path="device/itel/S666LN" name="device_itel_S666LN"
            remote="riza" revision="seventeen" />
 
-  <!-- Kernel package: prebuilt/ (6.12.38-Ujang-X-Hinojoburi vanilla), dtb/, dtbo.img,
-       vendor_boot (199) + vendor_dlkm (98) modules, MediaTek's built from source. -->
+  <!-- Kernel package: prebuilt/ (6.12.119-Ujang-X-Hinojoburi vanilla), dtb/, dtbo.img,
+       vendor_boot (188) + vendor_dlkm (97) modules built from source on 6.12.119 LTS. -->
   <project path="device/itel/S666LN-kernel" name="device_itel_S666LN-kernel"
            remote="riza" revision="seventeen" />
 
-  <!-- 5.10 GKI source: not compiled (the kernel is imported); kernel.mk generates the
-       userspace kernel headers from TARGET_KERNEL_SOURCE even with a forced prebuilt. -->
+  <!-- 6.12.119 LTS kernel + MediaTek/RS4 module source: not compiled in-tree (the gated Kleaf
+       build is imported); Soong generates the userspace kernel headers from TARGET_KERNEL_SOURCE. -->
   <project path="kernel/itel/S666LN" name="kernel_itel_S666LN"
-           remote="riza" revision="lineage-20.0" clone-depth="1" />
+           remote="riza" revision="seventeen" clone-depth="1" />
 
   <!-- Proprietary blobs: stock rev 28 + the pinned r54p1 and HOT 60 Pro+ / A175F sets,
        extracted by the device tree's extract-files.py. -->
