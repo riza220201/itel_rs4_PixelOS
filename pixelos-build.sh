@@ -115,6 +115,34 @@ else
   rm -rf "$IDDIR"   # a stale identity must never ride along with an itel build
 fi
 
+# ROM-repo fixes the recipe carries: patches/<project path>/*.patch (e.g. patches/vendor/apn/).
+# Applied to the checked-out tree for this build only and reverted on exit, so `repo sync` keeps
+# seeing clean projects. A run killed before the revert leaves one applied: the next run stops.
+APPLIED=()
+revert_patches() {
+  local i e
+  for ((i = ${#APPLIED[@]} - 1; i >= 0; i--)); do
+    e="${APPLIED[i]}"
+    git -C "$TOP/${e%%|*}" apply -R "${e#*|}" && echo "   reverted ${e%%|*}: $(basename "${e#*|}")"
+  done
+}
+trap revert_patches EXIT
+if [ -d "$REC/patches" ]; then
+  while IFS= read -r p; do
+    rel="${p#"$REC"/patches/}"; proj="${rel%/*}"
+    git -C "$TOP/$proj" rev-parse --git-dir >/dev/null 2>&1 || die "patch $rel: $proj is not a project in $TOP"
+    if git -C "$TOP/$proj" apply --check "$p" 2>/dev/null; then
+      git -C "$TOP/$proj" apply "$p" || die "patch $rel failed to apply"
+      APPLIED+=("$proj|$p")
+      echo "   patched $proj: $(basename "$p") ($(sha256sum < "$p" | cut -c1-8))"
+    elif git -C "$TOP/$proj" apply -R --check "$p" 2>/dev/null; then
+      die "patch $rel is still applied in $proj (an earlier run did not revert it): git -C $TOP/$proj apply -R $p"
+    else
+      die "patch $rel does not apply to $proj at $(git -C "$TOP/$proj" rev-parse --short HEAD)"
+    fi
+  done < <(find "$REC/patches" -name '*.patch' | sort)
+fi
+
 # envsetup.sh and lunch read unset variables: no set -u past here.
 set +u
 [ -n "${S666LN_IDENTITY:-}" ] && export S666LN_IDENTITY
