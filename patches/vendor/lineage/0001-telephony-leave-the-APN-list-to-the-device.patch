@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riza220201 <alhafiz.warior99@gmail.com>
+Date: Mon, 14 Dec 2026 19:15:56 +0000
+Subject: [PATCH] telephony: leave the APN list to the device
+
+The itel RS4 tree installs the stock firmware's apns-conf.xml at
+product/etc/apns-conf.xml; vendor/apn's generated list claims the same
+path and the build stops (overriding commands for the target). Do not
+add apns-conf.xml here.
+
+Measured on an itel RS4 (PixelOS 17 Build 14): the stock table loaded
+with APNs reset to default; by.U picked Telkomsel GPRS WEB and LTE data
+validated.
+
+Change-Id: I101f2e6bc2aa87180ab4cd0501cb28db4ff256e3
+---
+ config/telephony.mk | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/config/telephony.mk b/config/telephony.mk
+index 48bf420..06e0529 100644
+--- a/config/telephony.mk
++++ b/config/telephony.mk
+@@ -7,10 +7,6 @@ endif
+ PRODUCT_PACKAGES += \
+     sensitive_pn.xml
+ 
+-# World APN list
+-PRODUCT_PACKAGES += \
+-    apns-conf.xml
+-
+ # Telephony packages
+ PRODUCT_PACKAGES += \
+     messaging \
+-- 
+2.43.0
+
