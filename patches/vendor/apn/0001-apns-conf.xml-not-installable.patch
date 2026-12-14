@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riza220201 <alhafiz.warior99@gmail.com>
+Date: Mon, 14 Dec 2026 19:30:08 +0000
+Subject: [PATCH] apns-conf.xml: not installable (the device ships the stock
+ APN table)
+
+The itel RS4 tree installs the stock firmware's apns-conf.xml at
+product/etc/apns-conf.xml. Soong writes an install rule for every
+installable module, product package or not, so this module and the
+device's collide on the path and kati stops (overriding commands for
+the target) - on Android 17 neither dropping it from PRODUCT_PACKAGES
+nor overrides on the device module prevents that.
+
+Measured on an itel RS4 (PixelOS 17 Build 14): the stock table loaded
+with APNs reset to default; by.U picked Telkomsel GPRS WEB and LTE data
+validated.
+
+Change-Id: I298b616fb48f6ab66883cadf9faa340f1829736f
+---
+ Android.bp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Android.bp b/Android.bp
+index 5b2cb8d..d53f505 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -30,6 +30,8 @@ filegroup {
+ prebuilt_etc_xml {
+     name: "apns-conf.xml",
+     product_specific: true,
++    // itel RS4: the device installs the stock firmware's table at this path
++    installable: false,
+     src: ":apns-conf",
+     schema: ":apns-conf-schema",
+ }
+-- 
+2.43.0
+
