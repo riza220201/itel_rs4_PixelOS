@@ -1,11 +1,11 @@
 # itel_rs4_PixelOS
 
-Build recipe for **PixelOS (Android 17, branch `seventeen`)** on the **itel RS4 (S666LN, MT6789 /
+Build recipe for **PixelOS (Android 17 QPR2, branch `seventeen-qpr2`)** on the **itel RS4 (S666LN, MT6789 /
 Helio G99)**, with the RS4 on a **6.12 kernel**.
 
 The recipe is only this: a local manifest, a sync wrapper and a build wrapper with the preflight
 checks that each cost a build on an earlier ROM of this device. The device itself lives in four
-repos, all on branch `seventeen`:
+repos, all on their own branch `seventeen`:
 
 | path | repo | what |
 |---|---|---|
