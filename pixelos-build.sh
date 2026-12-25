@@ -6,7 +6,7 @@
 #   OUT_TARGET=$TOP/out                   a real out dir in the tree (default); a path elsewhere becomes
 #                                         $TOP/out as a SYMLINK (an absolute OUT_DIR outside the tree
 #                                         breaks soong's ci_test_package_zip.go, which assumes OUT_DIR=out)
-#   PRODUCT=custom_S666LN RELEASE=cp2a VARIANT=user GOAL=pixelos
+#   PRODUCT=custom_S666LN RELEASE=cp4a VARIANT=user GOAL=pixelos
 #                                         (user since 12-01: root and debugging come from the KernelSU-Next
 #                                         kernel + meta-overlayfs, flashed on top; GOAL may name several targets)
 #   DT_BRANCH=seventeen                   the branch the three RS4 repos must be on
@@ -27,7 +27,7 @@ REC="$(cd "$(dirname "$0")" && pwd)"
 OUT_TARGET="${OUT_TARGET:-$TOP/out}"
 unset OUT_DIR OUT_DIR_COMMON_BASE
 PRODUCT="${PRODUCT:-custom_S666LN}"
-RELEASE="${RELEASE:-cp2a}"
+RELEASE="${RELEASE:-cp4a}"
 VARIANT="${VARIANT:-user}"
 GOAL="${GOAL:-pixelos}"
 DT_BRANCH="${DT_BRANCH:-seventeen}"

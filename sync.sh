@@ -4,7 +4,7 @@
 #   TOP=~/pixelos (default)
 #
 # First time (once per checkout):
-#   repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs --depth=1 --no-clone-bundle
+#   repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen-qpr2 --git-lfs --depth=1 --no-clone-bundle
 #   mkdir -p .repo/local_manifests && cp <recipe>/local_manifests/S666LN.xml .repo/local_manifests/
 #
 # - single instance (flock): two repo syncs on one .repo is a known trap

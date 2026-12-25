@@ -18,7 +18,7 @@ repos, all on branch `seventeen`:
 
 ```
 mkdir pixelos && cd pixelos
-repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs --depth=1 --no-clone-bundle
+repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen-qpr2 --git-lfs --depth=1 --no-clone-bundle
 mkdir -p .repo/local_manifests && cp <this repo>/local_manifests/S666LN.xml .repo/local_manifests/
 TOP=$PWD <this repo>/sync.sh
 TOP=$PWD JOBS=<n> <this repo>/pixelos-build.sh      # = breakfast S666LN; m pixelos (user)
