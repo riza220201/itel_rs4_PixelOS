@@ -6,20 +6,20 @@ the module stays idle ("total_BQ_id_num: 0" with a game running). sepolicy_vndr 
 Nothing happens on a device without it.
 
 diff --git a/libs/gui/Android.bp b/libs/gui/Android.bp
-index 1e17a57..2db2421 100644
+index aa85c58..b147bbc 100644
 --- a/libs/gui/Android.bp
 +++ b/libs/gui/Android.bp
-@@ -314,6 +314,7 @@ filegroup {
+@@ -342,6 +342,7 @@ filegroup {
          "DisplayEventReceiver.cpp",
          "FenceMonitor.cpp",
          "Flags.cpp",
 +        "FpsgoHints.cpp",
          "GLConsumer.cpp",
-         "GraphicBuffersRegisterInfo.cpp",
-         "GraphicBuffersUnregisterInfo.cpp",
-@@ -516,6 +517,7 @@ filegroup {
-         "BufferSlot.cpp",
+         "OoprTransaction.cpp",
+         "IGraphicBufferProducer.cpp",
+@@ -539,6 +540,7 @@ filegroup {
          "ConsumerBase.cpp",
+         "ConsumerListener.cpp",
          "FenceMonitor.cpp",
 +        "FpsgoHints.cpp",
          "FrameRateUtils.cpp",
@@ -131,10 +131,10 @@ index 0000000..ceb4702
 +
 +} // namespace android::fpsgo
 diff --git a/libs/gui/Surface.cpp b/libs/gui/Surface.cpp
-index 45e332d..da9a000 100644
+index 3a4039c..f108810 100644
 --- a/libs/gui/Surface.cpp
 +++ b/libs/gui/Surface.cpp
-@@ -23,6 +23,7 @@
+@@ -24,6 +24,7 @@
  #include <condition_variable>
  #include <cstddef>
  #include <cstdint>
@@ -142,7 +142,7 @@ index 45e332d..da9a000 100644
  #include <deque>
  #include <mutex>
  #include <thread>
-@@ -61,6 +62,8 @@
+@@ -64,6 +65,8 @@
  
  #include <com_android_graphics_libgui_flags.h>
  
@@ -151,10 +151,10 @@ index 45e332d..da9a000 100644
  namespace android {
  
  using namespace com::android::graphics::libgui;
-@@ -750,8 +753,10 @@ void Surface::getDequeueBufferInputLocked(
+@@ -828,8 +831,10 @@ int Surface::dequeueBufferForANativeWindow(GraphicBuffer** outBuffer, int* fence
  }
  
- int Surface::dequeueBuffer(sp<GraphicBuffer>* buffer, int* fenceFd) {
+ int Surface::dequeueBufferImpl(sp<GraphicBuffer>* buffer, int* fenceFd, bool callerOwnsReference) {
 +    uint64_t fpsgoId;
      {
          std::scoped_lock _dl(mDebugMutex);
@@ -162,7 +162,7 @@ index 45e332d..da9a000 100644
          ATRACE_FORMAT("dequeueBuffer - %s", mDebugName.c_str());
      }
      SURF_LOGV("Surface::dequeueBuffer");
-@@ -781,11 +786,13 @@ int Surface::dequeueBuffer(sp<GraphicBuffer>* buffer, int* fenceFd) {
+@@ -859,11 +864,13 @@ int Surface::dequeueBufferImpl(sp<GraphicBuffer>* buffer, int* fenceFd, bool cal
      nsecs_t startTime = systemTime();
  
      FrameEventHistoryDelta frameTimestamps;
@@ -176,7 +176,7 @@ index 45e332d..da9a000 100644
      mLastDequeueDuration = systemTime() - startTime;
  
      if (result < 0) {
-@@ -1383,7 +1390,13 @@ status_t Surface::queueBufferImpl(const sp<GraphicBuffer>& buffer, const sp<Fenc
+@@ -1515,7 +1522,13 @@ status_t Surface::queueBufferImpl(const sp<GraphicBuffer>& buffer, const sp<Fenc
      // ->   implementation calls IGraphicBufferConsumer::acquire/release immediately
      // -> SurfaceListener::onBufferReleased callback triggers automatically
      // ->   implementation calls Surface::dequeueBuffer
@@ -190,7 +190,7 @@ index 45e332d..da9a000 100644
      {
          Mutex::Autolock lock(mMutex);
  
-@@ -2378,6 +2391,9 @@ int Surface::connect(int api, const sp<SurfaceListener>& listener, bool reportBu
+@@ -2552,6 +2565,9 @@ int Surface::connect(int api, const sp<SurfaceListener>& listener, bool reportBu
              std::scoped_lock _dl(mDebugMutex);
              mDebugName = mGraphicBufferProducer->getConsumerName();
              mGraphicBufferProducer->getUniqueId(&mId);
@@ -200,7 +200,7 @@ index 45e332d..da9a000 100644
          }
          SURF_LOGE_IF(idErr != NO_ERROR, "Unable to get ID from IGBP: %d", idErr);
          mIsConnected = true;
-@@ -2436,6 +2452,7 @@ int Surface::disconnect(int api, IGraphicBufferProducer::DisconnectMode mode) {
+@@ -2634,6 +2650,7 @@ int Surface::disconnect(int api, IGraphicBufferProducer::DisconnectMode mode) {
      }
  
      std::scoped_lock _dl(mDebugMutex);
